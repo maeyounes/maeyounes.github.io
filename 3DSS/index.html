@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3DSS: 3D Surface Splatting for Inverse Rendering</title>
+<meta name="description" content="3DSS is the first differentiable surface splatting renderer for physically-based inverse rendering. Oriented surfels need no connectivity, like points, yet render as opaque, anti-aliased surfaces, like meshes, while remaining differentiable through visibility.">
+<meta name="author" content="Mae Younes, Adnane Boukhayma">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#06070a">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="canonical" href="https://maeyounes.github.io/3DSS/">
+<link rel="icon" type="image/svg+xml" href="static/media/social/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="static/media/social/favicon_32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="static/media/social/favicon.png">
+<link rel="apple-touch-icon" href="static/media/social/apple_touch_icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="3DSS">
+<meta property="og:title" content="3DSS: 3D Surface Splatting for Inverse Rendering">
+<meta property="og:description" content="The first differentiable surface splatting renderer for physically-based inverse rendering: surfels that need no connectivity, like points, yet render as opaque, anti-aliased surfaces, like meshes.">
+<meta property="og:url" content="https://maeyounes.github.io/3DSS/">
+<meta property="og:image" content="https://maeyounes.github.io/3DSS/static/media/social/og_image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3DSS: 3D Surface Splatting for Inverse Rendering">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="3DSS: 3D Surface Splatting for Inverse Rendering">
+<meta name="twitter:description" content="The first differentiable surface splatting renderer for physically-based inverse rendering.">
+<meta name="twitter:image" content="https://maeyounes.github.io/3DSS/static/media/social/og_image.jpg">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "3DSS: 3D Surface Splatting for Inverse Rendering",
+  "author": [
+    {"@type": "Person", "name": "Mae Younes", "url": "https://maeyounes.github.io/", "affiliation": "INRIA, France"},
+    {"@type": "Person", "name": "Adnane Boukhayma", "url": "https://boukhayma.github.io/", "affiliation": "INRIA, France"}
+  ],
+  "datePublished": "2026",
+  "url": "https://maeyounes.github.io/3DSS/",
+  "sameAs": "https://arxiv.org/abs/2605.05876"
+}
+</script>
+
+<link rel="preload" href="static/css/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="static/css/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/css/style.css">
+<script>document.documentElement.className = 'js';</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to Content</a>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="#top" aria-label="3DSS, Back to Top">3DSS</a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#motivation">Motivation</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#meshes">Meshes</a>
+      <a href="#bibtex">BibTeX</a>
+    </nav>
+    <a class="nav-cta" href="https://arxiv.org/pdf/2605.05876">Paper</a>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <canvas class="hero-field" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <p class="hero-tag"><span class="pill">arXiv 2026</span><span class="hero-tag-sub">Preprint</span></p>
+      <h1 class="hero-title" id="hero-title">
+        <span class="hero-mark">3DSS</span>
+        <span class="hero-sub">3D Surface Splatting for Inverse Rendering</span>
+      </h1>
+      <p class="hero-authors">
+        <a class="author" href="https://maeyounes.github.io/">Mae Younes</a><span class="author-sep" aria-hidden="true"></span><a class="author" href="https://boukhayma.github.io/">Adnane Boukhayma</a>
+      </p>
+      <p class="hero-affil">INRIA, France</p>
+      <div class="hero-buttons">
+        <a class="btn btn-primary" href="https://arxiv.org/pdf/2605.05876">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.75h8.2L19.25 7.8v13.45H6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 2.9V8h5.1M9 12.5h7M9 16h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span>Paper</span>
+        </a>
+        <a class="btn" href="https://arxiv.org/abs/2605.05876">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.25" y="4.25" width="17.5" height="4.75" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 9v9.25c0 .83.67 1.5 1.5 1.5h11c.83 0 1.5-.67 1.5-1.5V9M10 13h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>arXiv</span>
+        </a>
+        <a class="btn btn-soon" href="https://github.com/maeyounes/3DSS">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Code</span><span class="soon">Coming Soon</span>
+        </a>
+        <a class="btn" href="#bibtex">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14M5 12h14M5 17.5h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>BibTeX</span>
+        </a>
+      </div>
+      <p class="tldr"><span class="tldr-label">TL;DR</span>
+        We make surface splatting differentiable for physically-based inverse rendering. Oriented surfels need no
+        connectivity, like points, yet render as opaque, anti-aliased surfaces, like meshes, and stay differentiable
+        through visibility. From multi-view images, 3DSS recovers shape, materials, and lighting, and its surfels
+        convert directly into textured meshes.</p>
+    </div>
+    <div class="hero-media">
+      <div class="hero-frame" data-mount="hero" data-id="armadillo_sweep"></div>
+      <div class="hero-legend" hidden></div>
+      <p class="hero-caption">One 3DSS reconstruction of the Armadillo from TensoIR Synthetic, shown as each of its output channels in turn.</p>
+    </div>
+  </div>
+  <a class="hero-scroll" href="#overview" aria-label="Scroll to the Overview">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</section>
+
+<section class="section" id="overview" aria-labelledby="overview-title">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <p class="kicker"><span class="kicker-num">01</span>Overview</p>
+      <h2 class="sec-title" id="overview-title">At a Glance</h2>
+    </header>
+    <figure class="figure reveal" data-mount="still" data-id="teaser">
+      <figcaption>
+        <strong>Left:</strong> optimizing unstructured surfels jointly recovers geometry, materials, and illumination
+        from multi-view images. <strong>Right:</strong> the optimized surfels convert into a mesh, into which their
+        materials bake as vertex attributes and UV texture maps (top); conversely, 3DSS renders oriented point clouds
+        sampled from triangle meshes with anti-aliased, physically-based shading (bottom).
+      </figcaption>
+    </figure>
+
+    <div class="abstract reveal">
+      <h3 class="abstract-title">Abstract</h3>
+      <p>We present <em>3D Surface Splatting</em> (3DSS), the first differentiable surface splatting renderer for physically-based inverse rendering from multi-view images. Our central insight is that surface separation, which groups the surfels covering a pixel by the surface they sample, can be formulated with the reconstruction kernels themselves: two surfels sample the same surface when their kernels overlap in depth. Compositing each resulting surface layer with a coverage opacity derived from its accumulated Elliptical Weighted Average (EWA) weight yields anti-aliased silhouettes and informative visibility gradients at sparsely covered edges. With forward microfacet shading under co-optimized HDR environment lighting, 3DSS jointly recovers shape, spatially-varying BRDF, and illumination, and its oriented surfels convert directly into meshes by oriented-point surface reconstruction. On the real-world Stanford-ORB and the TensoIR Synthetic benchmarks, 3DSS outperforms state-of-the-art mesh-based and major comparable implicit and Gaussian-based methods in novel view synthesis and relighting, with geometry on par with the strongest baselines.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="motivation" aria-labelledby="motivation-title">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <p class="kicker"><span class="kicker-num">02</span>Motivation</p>
+      <h2 class="sec-title" id="motivation-title">Why Surface Splatting?</h2>
+    </header>
+
+    <div class="paradigms">
+      <article class="paradigm reveal">
+        <svg class="paradigm-art" viewBox="0 0 240 120" aria-hidden="true">
+          <g fill="none" stroke="#8fa3bf" stroke-width="1.3" stroke-linejoin="round">
+            <path d="M14 92 L46 58 L80 44 L120 38 L160 44 L194 58 L226 92"/>
+            <path d="M14 92 L58 96 L46 58 L92 70 L80 44 L120 70 L120 38 L160 44 L148 70 L194 58 L182 96 L226 92"/>
+            <path d="M58 96 L92 70 L120 70 L148 70 L182 96 M120 70 L120 98 M92 70 L120 98 L148 70"/>
+          </g>
+          <g fill="#e6ebf3"><circle cx="46" cy="58" r="2.4"/><circle cx="80" cy="44" r="2.4"/><circle cx="120" cy="38" r="2.4"/><circle cx="160" cy="44" r="2.4"/><circle cx="194" cy="58" r="2.4"/><circle cx="92" cy="70" r="2.4"/><circle cx="148" cy="70" r="2.4"/><circle cx="120" cy="70" r="2.4"/></g>
+          <path d="M160 44 L194 58 L150 30 Z" fill="rgba(217,107,107,0.28)" stroke="#d96b6b" stroke-width="1.4" stroke-linejoin="round"/>
+          <circle cx="150" cy="30" r="2.6" fill="#d96b6b"/>
+        </svg>
+        <h3>Meshes</h3>
+        <p class="paradigm-tag">Opaque Surfaces, Fragile Topology</p>
+        <p>Mesh rasterizers such as nvdiffrast recover explicit surfaces, materials, and lighting. A mesh whose
+          topology evolves, however, needs careful regularization against degenerate elements, self-intersections, and
+          broken manifolds, failures that worsen as the grid is refined.</p>
+      </article>
+      <article class="paradigm reveal">
+        <svg class="paradigm-art" viewBox="0 0 240 120" aria-hidden="true">
+          <defs>
+            <radialGradient id="pg-vol" r="0.5"><stop offset="0" stop-color="#9fb4d3" stop-opacity="0.75"/><stop offset="1" stop-color="#9fb4d3" stop-opacity="0"/></radialGradient>
+          </defs>
+          <g fill="url(#pg-vol)">
+            <ellipse cx="78" cy="56" rx="30" ry="22"/><ellipse cx="112" cy="70" rx="26" ry="18"/><ellipse cx="142" cy="50" rx="34" ry="24"/>
+            <ellipse cx="174" cy="68" rx="26" ry="20"/><ellipse cx="102" cy="40" rx="20" ry="14"/>
+          </g>
+          <path d="M12 60 H228" stroke="#e6ebf3" stroke-width="1.4" stroke-dasharray="3 4"/>
+          <g fill="#e6ebf3"><circle cx="70" cy="60" r="2.6" opacity="0.5"/><circle cx="96" cy="60" r="2.6" opacity="0.75"/><circle cx="122" cy="60" r="2.6"/><circle cx="148" cy="60" r="2.6" opacity="0.8"/><circle cx="176" cy="60" r="2.6" opacity="0.55"/></g>
+          <path d="M222 55 l7 5 -7 5" fill="none" stroke="#e6ebf3" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3>Volumes</h3>
+        <p class="paradigm-tag">Flexible, but No Single Surface</p>
+        <p>Neural fields and 3D Gaussians need no connectivity and excel at novel view synthesis, but they composite
+          <em>along the ray</em> rather than <em>at the surface</em>. In inverse rendering, this blends materials and
+          normals into values that belong to no single surface.</p>
+      </article>
+      <article class="paradigm is-ours reveal">
+        <svg class="paradigm-art" viewBox="0 0 240 120" aria-hidden="true">
+          <defs>
+            <radialGradient id="pg-surf" r="0.5"><stop offset="0" stop-color="#5c9ddd" stop-opacity="0.95"/><stop offset="0.7" stop-color="#367DBD" stop-opacity="0.45"/><stop offset="1" stop-color="#367DBD" stop-opacity="0"/></radialGradient>
+          </defs>
+          <g fill="url(#pg-surf)">
+            <ellipse cx="34" cy="86" rx="24" ry="7" transform="rotate(-38 34 86)"/>
+            <ellipse cx="58" cy="64" rx="24" ry="7" transform="rotate(-30 58 64)"/>
+            <ellipse cx="86" cy="48" rx="24" ry="7" transform="rotate(-18 86 48)"/>
+            <ellipse cx="120" cy="42" rx="24" ry="7"/>
+            <ellipse cx="154" cy="48" rx="24" ry="7" transform="rotate(18 154 48)"/>
+            <ellipse cx="182" cy="64" rx="24" ry="7" transform="rotate(30 182 64)"/>
+            <ellipse cx="206" cy="86" rx="24" ry="7" transform="rotate(38 206 86)"/>
+          </g>
+          <path d="M120 116 V44" stroke="#e6ebf3" stroke-width="1.4" stroke-dasharray="3 4"/>
+          <circle cx="120" cy="42" r="3.2" fill="#fff"/>
+          <path d="M120 42 v-22 M120 20 l-4 6 M120 20 l4 6" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <h3>Surfels</h3>
+        <p class="paradigm-tag">Points That Render as Surfaces</p>
+        <p>In EWA surface splatting, oriented surfels (surface elements) with Gaussian kernels in their tangent planes
+          reconstruct a continuous surface. It combines the connectivity-free flexibility of points with the
+          surface-based image formation of meshes: each pixel resolves to an opaque surface point.</p>
+      </article>
+    </div>
+
+    <div class="obstacle reveal">
+      <div class="obstacle-text">
+        <h3>The Obstacle: Surface Separation</h3>
+        <p>With surfels, a surface <em>emerges</em> from overlapping kernels, not from any single primitive, so
+          visibility cannot be localized to one surfel as it can to a triangle edge. At each pixel, the renderer must
+          decide which surfels sample the same surface and must be averaged, and which lie on another surface in front
+          or behind. Classical splatters keep only the frontmost surface through a ternary depth test, a hard decision
+          that is incompatible with gradient-based optimization and precludes correct anti-aliasing across overlapping
+          surfaces.</p>
+      </div>
+      <blockquote class="insight">
+        <p class="insight-label">Our Insight</p>
+        <p class="insight-quote">Two surfels sample the same surface when their kernels overlap in depth.</p>
+      </blockquote>
+    </div>
+
+    <div class="explainer-block" id="explainer">
+      <header class="sub-head reveal">
+        <h3 class="sub-title">Try It: One Pixel, Two Surfaces</h3>
+        <p>An orange surface floats in front of a blue one, both made of surfels with Gaussian kernels. The image is
+          rendered with our per-pixel rule; the panels open up the ray of one pixel. Drag the orange surface, and click
+          any pixel to inspect it.</p>
+      </header>
+      <div class="explainer" data-mount="explainer"></div>
+      <div class="explainer-notes">
+        <ol class="steps">
+          <li><h4>Group by Depth Intervals</h4>
+            <p>Each kernel is cut off at three standard deviations, so along the ray a surfel occupies a depth interval.
+              Sorted by where their intervals start, surfels join the current layer while their intervals overlap; a gap
+              starts a new layer, and the colors of a layer are averaged with their kernel weights.</p></li>
+          <li><h4>Measure Coverage</h4>
+            <p>Inside a surface, the kernels of a layer sum to about 2&pi;, the integral of one kernel; near its edge,
+              part of that sum is missing. The layer's opacity is this fraction, saturated at full coverage:
+              <span class="math">&alpha;<sub>k</sub> = min(1, W<sub>k</sub> / 2&pi;)</span>.</p></li>
+          <li><h4>Composite Front to Back</h4>
+            <p>Each layer adds its averaged color, weighted by its opacity and by the fraction of the pixel left
+              uncovered by the layers in front (the over operator). Opacity varies smoothly with the surfels, so the
+              image stays differentiable through visibility.</p></li>
+        </ol>
+        <div class="try">
+          <h4>Things to Try</h4>
+          <ul>
+            <li>Inspect a pixel on the orange silhouette: its layer is only partly covered, so it blends with what lies behind.</li>
+            <li>Switch to the ternary depth test: each pixel keeps its frontmost surface, fully opaque, and the edges turn hard and jagged.</li>
+          </ul>
+          <p class="fineprint">A toy scene: orthographic camera, flat colors, no MIP filter. In 3DSS, the colors come from forward shading.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="method" aria-labelledby="method-title">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <p class="kicker"><span class="kicker-num">03</span>Method</p>
+      <h2 class="sec-title" id="method-title">How 3DSS Renders</h2>
+      <p class="lead">3DSS renders an unstructured set of oriented surfels by EWA surface splatting. Each surfel has a
+        center, two tangent vectors that set its orientation and anisotropic scale, an albedo, a roughness, a metallic
+        value, and a spherical-harmonics radiance. Three contributions make the renderer surface-based by construction,
+        anti-aliased, and differentiable through visibility, and forward shading turns it into an inverse renderer.</p>
+    </header>
+
+    <div class="contribs">
+      <article class="contrib reveal">
+        <p class="contrib-num">1</p>
+        <h3>Depth-Interval Grouping</h3>
+        <p>We sort the surfels of each tile by the start of their depth interval instead of their center depth. Once a
+          surfel starts beyond the farthest end of the current layer, so do all later ones, so each pixel separates its
+          surface layers in a single pass, without look-ahead.</p>
+      </article>
+      <article class="contrib reveal">
+        <p class="contrib-num">2</p>
+        <h3>Coverage-Based Compositing</h3>
+        <p>Each layer's opacity follows from its accumulated kernel weight, and layers are composited front to back
+          with the over operator. At silhouettes and occlusion boundaries, opacity varies continuously with the surfel
+          positions and shapes: anti-aliased edges, and informative visibility gradients.</p>
+      </article>
+      <article class="contrib reveal">
+        <p class="contrib-num">3</p>
+        <h3>Center-Precomputed MIP Filter</h3>
+        <p>Our kernels are evaluated in object space, so their band limiting must be too. We evaluate the object-space
+          MIP filter once per surfel, at its center, and match the anti-aliasing of the per-intersection filter of
+          AA-2DGS at a fraction of its overhead.</p>
+      </article>
+      <article class="contrib reveal">
+        <p class="contrib-num">+</p>
+        <h3>Forward Shading, Secondary Rays</h3>
+        <p>Each surfel is shaded before rasterization with a microfacet BRDF under a learnable HDR environment map, so
+          the rasterizer stays agnostic to the shading. Visibility and indirect light come from secondary rays traced
+          through the surfels and grouped into layers by the same rule as camera rays.</p>
+      </article>
+    </div>
+
+    <div class="fig-pair">
+      <figure class="figure reveal" data-mount="still" data-id="grouping">
+        <figcaption><strong>Depth-Interval Grouping.</strong> Surfels sorted by <span class="math">z<sub>start</sub></span>
+          join the current layer while their depth intervals overlap; a gap starts a new one.</figcaption>
+      </figure>
+      <figure class="figure reveal" data-mount="still" data-id="compositing">
+        <figcaption><strong>Layer Compositing.</strong> Layers are composited front to back with their coverage
+          opacities <span class="math">&alpha;<sub>k</sub></span>.</figcaption>
+      </figure>
+    </div>
+
+    <figure class="figure figure-wide reveal" data-mount="still" data-id="pipeline">
+      <figcaption><strong>Rendering Pipeline.</strong> Each surfel is transformed to camera space, where its T-matrix,
+        MIP filter, and depth interval are precomputed; it is then shaded into a linear radiance. Surfels are binned
+        into screen tiles and sorted by interval start; each pixel intersects its surfels, groups them into surface
+        layers, normalizes each layer, and composites the layers by coverage. Gradients flow back to the surfel
+        attributes and to the environment map. Click to enlarge.</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<section class="section" id="results" aria-labelledby="results-title">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <p class="kicker"><span class="kicker-num">04</span>Results</p>
+      <h2 class="sec-title" id="results-title">Inverse Rendering</h2>
+      <p class="lead">From multi-view images under unknown illumination, 3DSS jointly recovers shape, spatially-varying
+        materials, and HDR environment lighting. We compare with IRGS, built on 2D Gaussian splatting, and the
+        mesh-based NVDiffRecMC on TensoIR Synthetic, which has ground-truth materials and thin structures.</p>
+      <p class="hint"><span class="hint-icon" aria-hidden="true"></span><span>All panels of a comparison show the same
+        frame. Use the <strong>Slider</strong> view to wipe between two methods, and hold <kbd>Shift</kbd> (or press
+        the <strong>Magnifier</strong> button) to zoom on the same spot in every panel.</span></p>
+    </header>
+
+    <article class="block" data-requires="video:armadillo_decomp">
+      <div class="block-head reveal">
+        <h3 class="sub-title">Decomposition</h3>
+        <p>All four panels come from the same optimized surfels: the physically-based rendering, and the albedo,
+          normals, and depth of the surfaces it shows. The rasterizer averages attributes only over the surfels that
+          sample the same surface, so they never bleed from one surface into another.</p>
+      </div>
+      <div class="media" data-mount="video" data-id="armadillo_decomp" data-view="grid"></div>
+      <div class="env-strip" data-mount="env" data-id="armadillo_decomp">
+        <p class="env-strip-text"><strong>Recovered Illumination.</strong> The HDR environment map that 3DSS optimizes
+          jointly with the materials, shown as a latitude-longitude panorama in low dynamic range.</p>
+      </div>
+    </article>
+
+    <article class="block" data-requires="group:relight_videos">
+      <div class="block-head reveal">
+        <h3 class="sub-title">TensoIR Synthetic: Relighting Under Held-Out Light</h3>
+        <p>We relight the recovered geometry and materials under held-out environment maps, never seen during
+          optimization, and composite them onto those maps. Relighting shows whether a decomposition is physically
+          meaningful: lighting baked into the albedo, or a wrong roughness, shows as soon as the light changes.</p>
+      </div>
+      <div class="media" data-mount="relight" data-group="relight_videos" data-start="scene:ficus" data-view="grid"></div>
+      <ul class="look">
+        <li>On the Ficus, compare the thin stems and leaflets, which the mesh-based NVDiffRecMC tends to merge.</li>
+        <li>On the Armadillo, NVDiffRecMC and IRGS look glossy and plastic, whereas 3DSS keeps the diffuse look and the shell relief.</li>
+      </ul>
+    </article>
+
+    <article class="block" data-requires="video:armadillo_nvs">
+      <div class="block-head reveal">
+        <h3 class="sub-title">Novel View Synthesis</h3>
+        <p>Held-out views under the training illumination.</p>
+      </div>
+      <div class="media" data-mount="video" data-id="armadillo_nvs" data-view="grid"></div>
+      <ul class="look"><li>Look at the fine relief on the shell and the claws: hold <kbd>Shift</kbd> to magnify the same spot in every panel.</li></ul>
+    </article>
+
+  </div>
+</section>
+
+<section class="section" id="meshes" aria-labelledby="meshes-title">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <p class="kicker"><span class="kicker-num">05</span>Interoperability</p>
+      <h2 class="sec-title" id="meshes-title">From Surfels to Meshes, and Back</h2>
+      <p class="lead">Surfels are oriented surface samples, so 3DSS lives comfortably next to triangle meshes: optimized
+        surfels become textured meshes, and meshes become surfels that 3DSS renders.</p>
+    </header>
+
+    <article class="block" data-requires="group:meshbake">
+      <div class="block-head reveal">
+        <h3 class="sub-title">Surfels to Mesh</h3>
+        <p>Every surfel carries a position and a normal, so the optimized surfels already form an oriented point
+          cloud. Oriented-point surface reconstruction (NKSR) turns it into a mesh, with no depth fusion and
+          no auxiliary mesh. We then bake the surfel materials into the mesh, as vertex attributes and as UV texture
+          maps that standard engines load. Neither step refits anything to the images: every baked value interpolates
+          the optimized surfel attributes through the same Gaussian kernel that the rasterizer integrates.</p>
+      </div>
+      <div class="meshbake" data-mount="meshbake" data-group="meshbake" data-hide-rows="baked">
+        <p class="caption" data-part="pipeline">The first panel draws each optimized surfel as a flat disk in its own
+          albedo, so it looks speckled; our rasterizer blends many overlapping surfels per pixel into smooth images. The
+          extracted mesh is shown as a clay render, and the baked meshes use physically-based shading with direct light
+          only.</p>
+        <p class="caption" data-part="materials">Rows: the 3DSS surfels and the UV-textured asset, both with direct light
+          only (the mesh has no secondary-ray tracer). In the Slider view, wipe between the surfels and the baked asset,
+          one channel at a time.</p>
+        <p class="caption" data-part="uv">Texture maps of the asset, which is decimated, unwrapped, and packed into a UV
+          atlas; texels outside the charts take the value of the nearest chart, so that filtering creates no seams.
+          Click a map to enlarge it.</p>
+        <p class="caption" data-part="webgl">Orbit the textured asset in your browser. It is shown in a standard WebGL
+          rasterizer under a generic studio light, not under the recovered illumination.</p>
+      </div>
+    </article>
+
+    <article class="block" data-requires="group:viewer">
+      <div class="block-head reveal">
+        <h3 class="sub-title">Mesh to Surfels</h3>
+        <p>Conversely, 3DSS renders oriented point clouds sampled from triangle meshes. Positions and normals come from
+          the faces, and the tangent vectors and scales of each surfel are estimated from its neighborhood. We use the
+          same conversion to optimize only shading and lighting on the scanned geometry of Stanford-ORB.</p>
+      </div>
+      <div class="media" data-mount="switch" data-group="viewer" data-pick="model" data-view="grid"></div>
+      <p class="caption">Surfels with a uniform gray material under an environment map. Silhouettes and fine relief stay
+        smooth and anti-aliased, although the surface is made of disconnected surfels. Normals are camera-space normals
+        shown as RGB; depth goes from dark purple (near) to yellow (far).</p>
+    </article>
+  </div>
+</section>
+
+<section class="section section-last" id="bibtex" aria-labelledby="bibtex-title">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <p class="kicker"><span class="kicker-num">06</span>Citation</p>
+      <h2 class="sec-title" id="bibtex-title">BibTeX</h2>
+    </header>
+    <div class="bibtex reveal">
+      <button type="button" class="copy-btn" data-copy="#bibtex-code" aria-label="Copy BibTeX">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15.5 5.5V5a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 5v8A1.5 1.5 0 0 0 6 14.5h.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+        <span class="copy-label">Copy</span>
+      </button>
+<pre><code id="bibtex-code">@article{younes20263dss,
+  title={3DSS: 3D Surface Splatting for Inverse Rendering},
+  author={Younes, Mae and Boukhayma, Adnane},
+  journal={arXiv preprint arXiv:2605.05876},
+  year={2026}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p class="footer-title"><span class="footer-mark">3DSS</span> 3D Surface Splatting for Inverse Rendering</p>
+    <p><a href="https://maeyounes.github.io/">Mae Younes</a> and <a href="https://boukhayma.github.io/">Adnane Boukhayma</a>, INRIA, France.</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged Image" hidden>
+  <div class="lightbox-backdrop" data-close></div>
+  <figure class="lightbox-figure">
+    <img class="lightbox-img" alt="">
+    <figcaption class="lightbox-caption"></figcaption>
+  </figure>
+  <button type="button" class="lightbox-btn lightbox-prev" aria-label="Previous Image">&#8249;</button>
+  <button type="button" class="lightbox-btn lightbox-next" aria-label="Next Image">&#8250;</button>
+  <button type="button" class="lightbox-btn lightbox-close" data-close aria-label="Close">&#215;</button>
+</div>
+
+<noscript><p class="noscript">The videos and interactive comparisons on this page need JavaScript.</p></noscript>
+
+<script>
+window.SITE_TEXT = {
+  player: {
+    grid: 'Grid', slider: 'Slider', focus: 'Focus', lens: 'Magnifier', play: 'Play', pause: 'Pause',
+    prevFrame: 'Previous Frame', nextFrame: 'Next Frame', frame: 'Frame', speed: 'Speed', left: 'Left',
+    right: 'Right', channel: 'Channel', swap: 'Swap Sides', loading: 'Loading Video',
+    error: 'This video could not be played in this browser.', views: 'View',
+    imgError: 'This image could not be loaded.', region: 'Interactive Comparison', divider: 'Slider Divider'
+  },
+  pickers: { scene: 'Scene', object: 'Object', model: 'Model', channel: 'Channel', env: 'Light', environment: 'Light' },
+  names: {
+    armadillo: 'Armadillo', ficus: 'Ficus', lego: 'Lego', hotdog: 'Hotdog', baking: 'Baking', cactus: 'Cactus',
+    gnome: 'Gnome', teapot: 'Teapot', ball: 'Ball', car: 'Car', chips: 'Chips', salt: 'Salt', bunny: 'Bunny',
+    dragon: 'Dragon', cup: 'Cup', curry: 'Curry', grogu: 'Grogu', pepsi: 'Pepsi', pitcher: 'Pitcher',
+    bridge: 'Bridge', fireplace: 'Fireplace', forest: 'Forest', night: 'Night', city: 'City', sunset: 'Sunset',
+    relight: 'Relighting', relighting: 'Relighting', nvs: 'Novel View Synthesis', albedo: 'Albedo',
+    normal: 'Normals', normals: 'Normals', geometry: 'Geometry', rgb: 'Novel View Synthesis',
+    normal_zoom_a: 'Normals, Zoom A', normal_zoom_b: 'Normals, Zoom B', zoom_a: 'Zoom A', zoom_b: 'Zoom B'
+  },
+  ui: {
+    play: 'Play', pause: 'Pause', copy: 'Copy', copied: 'Copied', copyFailed: 'Select and Copy',
+    enlarge: 'Click to Enlarge', close: 'Close',
+    recoveredEnv: 'Recovered Illumination', heldOutEnv: 'Held-Out Illumination',
+    uvTitle: 'Texture Maps', webglTitle: 'Explore the Baked Asset', webglButton: 'Load the 3D Viewer',
+    webglLoading: 'Loading the Asset', webglError: 'The 3D viewer could not be started in this browser.',
+    pipelineTitle: 'From Surfels to a Textured Mesh', materialsTitle: 'Material Channels'
+  },
+  explainer: {
+    pixelView: 'Screen Space', pixelHint: 'Click a Pixel to Inspect It, Drag the Orange Surface',
+    sideView: 'View Space, Side', sideHint: 'Drag the Orange Surface in Depth',
+    rayView: 'Along the Ray of the Selected Pixel', rayHint: 'Intervals Sorted by Start',
+    layers: 'Surface Layers at This Pixel', pixel: 'Pixel', background: 'Background',
+    modeOurs: '3DSS (Ours)', modeTernary: 'Ternary Depth Test', mode: 'Renderer',
+    depth: 'Depth of Orange Surface', tilt: 'Tilt of Orange Surface', splats: 'Show Kernels', reset: 'Reset',
+    layer: 'Layer', gap: 'Gap', near: 'Near', far: 'Far', kept: 'Kept', rejected: 'Rejected',
+    noCover: 'No surfel covers this pixel: it shows the background.',
+    ternaryNote: 'The ternary test keeps the surfels near the frontmost hit and outputs them fully opaque; all others are rejected.',
+    camera: 'Camera', canvasLabel: 'Toy scene rendered by surface splatting. Use the arrow keys to move the inspected pixel, and Shift with the arrow keys to move the orange surface.'
+  }
+};
+</script>
+<script src="static/js/media_manifest.js"></script>
+<script src="static/js/player.js"></script>
+<script src="static/js/explainer.js"></script>
+<script src="static/js/site.js"></script>
+</body>
+</html>
